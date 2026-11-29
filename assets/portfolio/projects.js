@@ -48,17 +48,17 @@
       live: 'https://beef-burger-patties.vercel.app', repos: [{ label: 'Source', url: `${GH}/Beef-Burger-Patties` }]
     },
     {
-      slug: 'space-cleaner', name: 'Space Cleaner', kind: 'Storage tool', featured: true,
-      mobile: 'assets/projects/mobile-space-cleaner.webp', mh: 1038, desktop: 'assets/projects/space-cleaner.jpg', dw: 800, dh: 500,
-      summary: 'Finds duplicate, unused and heavy files and shows where your disk space went.',
+      slug: 'race-wars', name: 'Race Wars', kind: '3D browser racing game', featured: true,
+      mobile: 'assets/projects/mobile-race-wars.webp', mh: 1040, desktop: 'assets/projects/race-wars.jpg', dw: 800, dh: 502,
+      summary: 'A 3D street-racing game in a neon night city — race AI rivals or friends online, right in the browser.',
       body: [
-        'Space Cleaner scans for duplicate, unused and large files so you can clear what you don’t need in a tap.',
-        'Disk usage is drawn as interactive D3 maps, long file lists stay smooth with a virtualized list, and a keyboard command palette keeps everything one shortcut away.'
+        'Pick and paint one of five cars in a cinematic garage, then race a 3.7 km night circuit against two AI rivals and civilian traffic, drive freely, or race up to three friends in a private room joined with a 4-letter code.',
+        'A custom fixed-timestep physics engine handles grip, weight transfer, gears, nitro and drifting, and the AI uses the same physics as the player. Rendering is Three.js/WebGL with bloom and wet-road reflections, audio is synthesized, and a Node.js + Socket.IO server validates multiplayer race progress.'
       ],
-      highlights: ['Detects duplicate, unused and heavy files', 'Interactive D3 storage maps', 'Virtualized file list for large folders', 'Keyboard command palette'],
+      highlights: ['Custom vehicle physics with drifting and nitro', 'AI rivals on Easy, Normal and Hard', 'Real-time multiplayer with server-validated results', 'Procedural neon city and synthesized audio'],
       role: 'Designed and built end to end',
-      stack: ['React', 'TypeScript', 'Vite', 'D3.js', 'TanStack Virtual', 'Zustand', 'Tauri'],
-      live: 'https://space-cleaner.vercel.app', repos: [{ label: 'Source', url: `${GH}/Cleaner` }]
+      stack: ['TypeScript', 'Three.js', 'WebGL', 'Vite', 'Node.js', 'Express', 'Socket.IO'],
+      live: 'https://race-wars.vercel.app', repos: [{ label: 'Source', url: `${GH}/Race-Wars` }]
     },
     /* Client products, delivered solo (design → build → launch). Copy taken from the live sites. */
     {
@@ -99,6 +99,19 @@
       role: 'Solo developer — design, build and launch',
       stack: ['Next.js', 'React', 'Vercel'],
       live: 'https://whitescastle.com', repos: []
+    },
+    {
+      slug: 'space-cleaner', name: 'Space Cleaner', kind: 'Storage tool', status: 'Live',
+      mobile: 'assets/projects/mobile-space-cleaner.webp', mh: 1038, desktop: 'assets/projects/space-cleaner.jpg', dw: 800, dh: 500,
+      summary: 'Finds duplicate, unused and heavy files and shows where your disk space went.',
+      body: [
+        'Space Cleaner scans for duplicate, unused and large files so you can clear what you don’t need in a tap.',
+        'Disk usage is drawn as interactive D3 maps, long file lists stay smooth with a virtualized list, and a keyboard command palette keeps everything one shortcut away.'
+      ],
+      highlights: ['Detects duplicate, unused and heavy files', 'Interactive D3 storage maps', 'Virtualized file list for large folders', 'Keyboard command palette'],
+      role: 'Designed and built end to end',
+      stack: ['React', 'TypeScript', 'Vite', 'D3.js', 'TanStack Virtual', 'Zustand', 'Tauri'],
+      live: 'https://space-cleaner.vercel.app', repos: [{ label: 'Source', url: `${GH}/Cleaner` }]
     },
     {
       slug: 'skillbridge', name: 'SkillBridge', kind: 'Web + Flutter platform', status: 'In development',

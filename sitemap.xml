@@ -30,11 +30,11 @@
     <image:image><image:loc>https://aqibkhn.space/assets/projects/beef-burger.jpg</image:loc><image:title>Beef Burger Patties — Restaurant ordering app</image:title></image:image>
   </url>
   <url>
-    <loc>https://aqibkhn.space/projects/space-cleaner</loc>
+    <loc>https://aqibkhn.space/projects/race-wars</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://aqibkhn.space/assets/projects/space-cleaner.jpg</image:loc><image:title>Space Cleaner — Storage tool</image:title></image:image>
+    <image:image><image:loc>https://aqibkhn.space/assets/projects/race-wars.jpg</image:loc><image:title>Race Wars — 3D browser racing game</image:title></image:image>
   </url>
   <url>
     <loc>https://aqibkhn.space/projects/cafe-and-co</loc>
@@ -56,6 +56,13 @@
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
     <image:image><image:loc>https://aqibkhn.space/assets/projects/whites-castle.jpg</image:loc><image:title>Whites Castle — Pizza ordering platform</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://aqibkhn.space/projects/space-cleaner</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+    <image:image><image:loc>https://aqibkhn.space/assets/projects/space-cleaner.jpg</image:loc><image:title>Space Cleaner — Storage tool</image:title></image:image>
   </url>
   <url>
     <loc>https://aqibkhn.space/projects/skillbridge</loc>
