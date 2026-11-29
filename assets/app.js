@@ -256,7 +256,7 @@
      Assistant (semantic keyword matcher, no external API)
      =================================================== */
   const EMAIL = 'aqibk1051@gmail.com';
-  const PHONE = '+92 336 3620708';
+  const PHONE = '+92 325 5944262';
   const ext = (href, label) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   const welcome = `Hey! 👋 I'm Aqib's assistant.<br><br>Ask me about his projects, skills, experience or how to get in touch.`;
 
@@ -284,7 +284,7 @@
     { keys: ['experience', 'job', 'career', 'hire', 'available', 'availability'],
       ans: `Aqib has been building web and mobile projects since 2023 and is open to work — remote, hybrid or on-site. See the Experience section above, or ${ext('assets/aqib-cv.pdf', 'download his CV')}.` },
     { keys: ['contact', 'email', 'phone', 'reach', 'whatsapp', 'linkedin', 'github'],
-      ans: `• Email: <a href="mailto:${EMAIL}">${EMAIL}</a><br>• WhatsApp / phone: <a href="tel:+923363620708">${PHONE}</a><br>• ${ext('https://github.com/10-aqib', 'GitHub')} · ${ext('https://www.linkedin.com/in/aqib10', 'LinkedIn')}` },
+      ans: `• Email: <a href="mailto:${EMAIL}">${EMAIL}</a><br>• WhatsApp / phone: <a href="tel:+923255944262">${PHONE}</a><br>• ${ext('https://github.com/10-aqib', 'GitHub')} · ${ext('https://www.linkedin.com/in/aqib10', 'LinkedIn')}` },
     { keys: ['hi', 'hello', 'hey'], ans: welcome }
   ];
 
@@ -306,7 +306,7 @@
     const query = q.toLowerCase();
     const words = query.split(/[^a-z0-9+]+/);
     const hit = intents.find((i) => i.keys.some((k) => (k.length <= 3 ? words.includes(k) : query.includes(k))));
-    const res = hit ? hit.ans : `I don't have that in my notes. Email Aqib at <a href="mailto:${EMAIL}">${EMAIL}</a> or WhatsApp <a href="tel:+923363620708">${PHONE}</a>.`;
+    const res = hit ? hit.ans : `I don't have that in my notes. Email Aqib at <a href="mailto:${EMAIL}">${EMAIL}</a> or WhatsApp <a href="tel:+923255944262">${PHONE}</a>.`;
     setTimeout(() => appendMsg(res, 'bot'), 350);
   };
   const initChat = () => {
