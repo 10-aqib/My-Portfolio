@@ -9,6 +9,19 @@
   const GH = 'https://github.com/10-aqib';
   const PROJECTS = [
     {
+      slug: 'jasmine-c', name: 'Jasmine C.', kind: 'Fashion e-commerce store', featured: true,
+      mobile: 'assets/projects/mobile-jasmine-c.webp', mh: 5600, desktop: 'assets/projects/jasmine-c.jpg', dw: 800, dh: 502,
+      summary: 'A full-stack online store for Jasmine C., a Pakistani women’s clothing, shoes and accessories brand.',
+      body: [
+        'Shoppers browse eastern pret, formals and bridal, western wear, shoes, bags and jewellery with PKR prices, live sale discounts, stock counts and a winter-sale countdown. Filters, search, quick-add, a wishlist and a slide-out bag keep shopping fast on phones.',
+        'Checkout supports Cash on Delivery, bank transfer, JazzCash and EasyPaisa, with promo codes and free delivery over Rs. 5,000. Orders are stored in SQLite on an Express back end, customers track them by order number, and an admin panel manages orders, stock, products and promo codes.'
+      ],
+      highlights: ['PKR pricing with sale discounts and promo codes', 'Cash on Delivery, JazzCash, EasyPaisa and bank transfer', 'Order tracking with automatic stock updates', 'Admin panel for orders, products and promos'],
+      role: 'Designed and built end to end',
+      stack: ['Node.js', 'Express', 'SQLite', 'JavaScript', 'HTML & CSS', 'Vercel'],
+      live: 'https://jasmine-c.vercel.app', repos: [{ label: 'Source', url: `${GH}/Jasmine-C.` }]
+    },
+    {
       slug: '1tap', name: '1Tap', kind: 'Real-time web app', featured: true,
       mobile: 'assets/projects/mobile-1tap.webp', mh: 1147, desktop: 'assets/projects/1tap.jpg', dw: 800, dh: 502,
       summary: 'Move text, links and files between devices — no account, no signup.',
