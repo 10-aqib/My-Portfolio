@@ -41,21 +41,23 @@ boot().catch(fail);
 
 async function boot() {
   setProgress(0.08, 'Loading the 3D engine…');
-  const [THREE, { CSS3DRenderer, CSS3DObject }, { RoundedBoxGeometry }, { RectAreaLightUniformsLib }, { buildWorkspace }] = await Promise.all([
+  const [THREE, { CSS3DRenderer, CSS3DObject }, { RoundedBoxGeometry }, { RectAreaLightUniformsLib }, { buildWorkspace, SCREEN_SIZE }] = await Promise.all([
     import('three'),
     import('three/addons/renderers/CSS3DRenderer.js'),
     import('three/addons/geometries/RoundedBoxGeometry.js'),
     import('three/addons/lights/RectAreaLightUniformsLib.js'),
     import('./scene.js')
   ]);
-  setProgress(0.4, 'Building the workstation…');
-  await new Promise((r) => setTimeout(r, 0));
+  performance.mark('desk:modules');
+  setProgress(0.3, 'Building the workstation…');
 
   /* ---------------- Quality tier ---------------- */
   const cores = navigator.hardwareConcurrency || 4;
   const mem = navigator.deviceMemory || 8;
   const low = coarse || cores <= 4 || mem <= 4;
-  let dpr = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 1.75);
+  // Low tier renders at 1× from the start: switching resolution later reallocates the canvas,
+  // which used to land in the middle of the first scroll as a visible hitch.
+  let dpr = Math.min(window.devicePixelRatio || 1, low ? 1 : 1.75);
 
   /* ---------------- Renderers ---------------- */
   const canvas = $('#gl');
@@ -67,10 +69,14 @@ async function boot() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Soft PCF takes many more shadow samples per pixel; the low tier uses plain PCF.
+  renderer.shadowMap.type = low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   // The room is static: shadow maps are only re-rendered when something that casts moves
   // (see `shadowsDirty`), so scrolling the camera never pays for them.
   renderer.shadowMap.autoUpdate = false;
+  // Shader error checks make blocking round trips to the GPU process on each program's first use
+  // (seconds in total on Windows). Keep them for ?debug only.
+  renderer.debug.checkShaderErrors = /[?&]debug(=|&|$)/.test(location.search);
   renderer.setClearColor(0x000000, 1);
 
   const cssRenderer = new CSS3DRenderer();
@@ -86,16 +92,25 @@ async function boot() {
 
   RectAreaLightUniformsLib.init();
 
-
-  /* ---------------- Workspace (scene.js) ---------------- */
-  const tBuild = performance.now();
-  const ws = buildWorkspace({ THREE, RoundedBoxGeometry, scene, renderer, low, onChange: () => invalidate() });
-  const { SCREEN_W, SCREEN_H, SCREEN_CY, SCREEN_Z, MON_Z, monitor, hole, panel, glassMat, led,
-    keys, keyIndex, keyPress, layoutKey, mouseGroup, MOUSE_HOME, setPower, followMouse, update: updateFx, steam, fanBlades } = ws;
-
-  const buildMs = Math.round(performance.now() - tBuild);
-
-  /* ---------------- CSS3D screen (the real portfolio) ---------------- */
+  /* ---------------- CSS3D screen (the real portfolio) ----------------
+     Created before the room is built, so the portfolio page loads in parallel with the
+     scene build and shader compile instead of after them. */
+  const SCREEN_W = SCREEN_SIZE.W, SCREEN_H = SCREEN_SIZE.H;
+  let focusDist = 100, screenPx = 1440;
+  const sizeScreen = () => {
+    const aspect = innerWidth / innerHeight;
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const fill = 0.85;
+    const dH = (SCREEN_H / 2) / (tanH * fill);
+    const dW = (SCREEN_W / 2) / (tanH * aspect * 0.88);
+    focusDist = Math.max(dH, dW);
+    // Size the page so it renders ~1:1 with device pixels when focused (crisp text).
+    const projectedW = (SCREEN_W / (2 * focusDist * tanH * aspect)) * innerWidth;
+    screenPx = Math.round(THREE.MathUtils.clamp(projectedW, 1180, 1720));
+    screenEl.style.width = `${screenPx}px`;
+    screenEl.style.height = `${Math.round(screenPx * SCREEN_H / SCREEN_W)}px`;
+    screenObj.scale.setScalar(SCREEN_W / screenPx);
+  };
   const screenEl = document.createElement('div');
   screenEl.className = 'screen';
   const iframe = document.createElement('iframe');
@@ -109,10 +124,10 @@ async function boot() {
   // iframe swallow the wheel/hover/click whenever the pointer was over the monitor. Drop it so the
   // CSS applies: inert in the overview (scroll drives the camera), interactive only in focus mode.
   screenEl.style.removeProperty('pointer-events');
-  screenObj.position.set(0, SCREEN_CY, SCREEN_Z);
-  monitor.add(screenObj);
+  sizeScreen();
 
-  // The iframe only starts loading once it is in the document, so put it there now.
+  // The iframe only starts loading once it is in the document: render the CSS layer once now
+  // (the loader covers it, and the screen stays transparent until power-on).
   const iframeReady = new Promise((resolve) => {
     let done = false;
     const ok = () => { if (!done) { done = true; resolve(); } };
@@ -120,28 +135,34 @@ async function boot() {
     addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'portfolio:ready') ok(); });
     setTimeout(ok, 6000);
   });
+  scene.add(screenObj);
   cssRenderer.render(scene, camera);
+  await new Promise((r) => setTimeout(r, 0));
+
+  /* ---------------- Workspace (scene.js) ---------------- */
+  let onSceneChange = () => {}; // async texture/canvas updates; wired to invalidate() below
+  const tBuild = performance.now();
+  const ws = buildWorkspace({ THREE, RoundedBoxGeometry, scene, renderer, low, onChange: () => onSceneChange() });
+  const { SCREEN_CY, SCREEN_Z, MON_Z, monitor, hole, panel, glassMat, led,
+    keys, keyIndex, keyPress, layoutKey, mouseGroup, MOUSE_HOME, setPower, followMouse, update: updateFx, steam, fanBlades } = ws;
+  const buildMs = Math.round(performance.now() - tBuild);
+  performance.mark('desk:built');
+
+  // Re-parent onto the monitor (scene graph only: the element stays where it is in the DOM,
+  // so the iframe does not reload).
+  monitor.add(screenObj);
+  screenObj.position.set(0, SCREEN_CY, SCREEN_Z);
 
   /* ---------------- Camera path ---------------- */
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const SCREEN_WORLD = V(0, SCREEN_CY, MON_Z + SCREEN_Z);
   const INTRO_POS = V(-300, 230, 470);
   const INTRO_TGT = V(10, 10, -10);
-  let posCurve, tgtCurve, focusDist = 100, screenPx = 1440;
+  let posCurve, tgtCurve;
 
   const fitFocus = () => {
+    sizeScreen();
     const aspect = innerWidth / innerHeight;
-    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const fill = 0.85;
-    const dH = (SCREEN_H / 2) / (tanH * fill);
-    const dW = (SCREEN_W / 2) / (tanH * aspect * 0.88);
-    focusDist = Math.max(dH, dW);
-    // Size the page so it renders ~1:1 with device pixels when focused (crisp text).
-    const projectedW = (SCREEN_W / (2 * focusDist * tanH * aspect)) * innerWidth;
-    screenPx = Math.round(THREE.MathUtils.clamp(projectedW, 1180, 1720));
-    screenEl.style.width = `${screenPx}px`;
-    screenEl.style.height = `${Math.round(screenPx * SCREEN_H / SCREEN_W)}px`;
-    screenObj.scale.setScalar(SCREEN_W / screenPx);
 
     // Pull the wide shots back on narrower windows so the whole desk stays in frame.
     const k = Math.max(1, Math.pow((16 / 9) / aspect, 0.85));
@@ -168,6 +189,7 @@ async function boot() {
   let dirty = 3;
   let shadowsDirty = true;
   const invalidate = (n = 2) => { dirty = Math.max(dirty, n); };
+  onSceneChange = () => invalidate();
 
   // Ambient motion (coffee steam, PC RGB cycle) needs a steady redraw. It is throttled to ~30 fps,
   // paused while the monitor fills the view or the tab is hidden, and off for reduced motion.
@@ -377,16 +399,23 @@ async function boot() {
       renderer.render(scene, camera);
       cssRenderer.render(scene, camera);
 
-      // Adaptive quality: if the first animated frames are slow, render fewer pixels.
+      // Adaptive quality: measured during the (blurred) intro, so the one resolution change it
+      // may make never lands in the middle of a scroll. Pixel cost scales with dpr², so the
+      // resolution shrinks by √(budget / measured) to aim for ~45 fps, never below 0.7×.
       if (!tuned && state.intro > 0.05) {
         frames++; frameTime += dt;
-        if (frames === 45) {
+        if (frames === 40) {
           tuned = true;
           const avg = frameTime / frames;
-          if (avg > 0.026 && dpr > 1) {
-            dpr = 1;
-            renderer.setPixelRatio(dpr);
-            renderer.setSize(innerWidth, innerHeight);
+          if (avg > 0.024) {
+            const next = Math.max(0.7, Math.round(dpr * Math.sqrt(0.022 / avg) * 20) / 20);
+            if (next < dpr - 0.04) {
+              dpr = next;
+              renderer.setPixelRatio(dpr);
+              renderer.setSize(innerWidth, innerHeight);
+              renderer.shadowMap.needsUpdate = true;
+              invalidate(3);
+            }
           }
         }
       }
@@ -415,16 +444,23 @@ async function boot() {
     };
   }
 
-  // Warm up: compile shaders before revealing anything.
+  // Warm up: compile shaders before revealing anything. compileAsync uses the browser's parallel
+  // shader compilation, so the main thread (loader, iframe boot) keeps running meanwhile. The old
+  // synchronous compile froze the page for many seconds on Windows/ANGLE.
   updateCamera();
   setPower(0);
-  renderer.compile(scene, camera);
+  setProgress(0.55, 'Compiling shaders…');
+  if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+  else renderer.compile(scene, camera);
+  performance.mark('desk:compiled');
   renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   shadowsDirty = false;
   setProgress(0.7, 'Booting the portfolio…');
 
+  iframeReady.then(() => performance.mark('desk:iframe'));
   await Promise.all([iframeReady, document.fonts ? document.fonts.ready : Promise.resolve()]);
+  performance.mark('desk:ready');
   setProgress(1, 'Ready.');
   const minShow = 1300 - (performance.now() - t0);
   if (minShow > 0) await new Promise((r) => setTimeout(r, minShow));

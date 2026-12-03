@@ -53,8 +53,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+  <!-- Fetch the whole 3D module graph up front instead of as a waterfall (desk.js → addons) -->
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/renderers/CSS3DRenderer.js" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js" crossorigin>
+  <link rel="modulepreload" href="assets/desk/desk.js">
+  <link rel="modulepreload" href="assets/desk/scene.js">
+  <!-- The monitor shows portfolio?embed=1; warm its files so the iframe boots from cache -->
   <link rel="prefetch" href="portfolio?embed=1">
+  <link rel="prefetch" href="assets/portfolio/portfolio.css">
+  <link rel="prefetch" href="assets/portfolio/assistant.css">
+  <link rel="prefetch" href="assets/portfolio/projects.js">
+  <link rel="prefetch" href="assets/portfolio/portfolio.js">
+  <link rel="prefetch" href="assets/portfolio/assistant.js">
+  <link rel="prefetch" href="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js">
+  <link rel="prefetch" href="assets/portrait.webp">
   <script type="importmap">
   {
     "imports": {

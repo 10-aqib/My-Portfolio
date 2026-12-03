@@ -15,6 +15,9 @@
    Units: centimetres, desk-top surface at y = 0.
    ========================================================== */
 
+// Monitor panel size (cm). Exported so desk.js can size the iframe before the room is built.
+export const SCREEN_SIZE = { W: 72, H: 40.5 };
+
 export function buildWorkspace({ THREE, RoundedBoxGeometry, scene, renderer, low, onChange }) {
   const FLOOR = -74;
   const WALL_Z = -40;
@@ -279,7 +282,16 @@ export function buildWorkspace({ THREE, RoundedBoxGeometry, scene, renderer, low
 
   /* ================= Materials ================= */
   const std = (o) => new THREE.MeshStandardMaterial(o);
-  const phys = (o) => new THREE.MeshPhysicalMaterial(o);
+  // Low tier: clearcoat / sheen become plain standard materials. Every physical variant is its own
+  // (large) shader program, and on Windows each one costs seconds to compile, so this both shortens
+  // startup and lightens every frame. The visual difference is a slightly less glossy finish.
+  const PHYS_ONLY = ['clearcoat', 'clearcoatRoughness', 'clearcoatMap', 'clearcoatNormalMap', 'sheen', 'sheenColor', 'sheenRoughness', 'ior', 'reflectivity', 'specularIntensity', 'specularColor'];
+  const phys = (o) => {
+    if (!low) return new THREE.MeshPhysicalMaterial(o);
+    const s = { ...o };
+    PHYS_ONLY.forEach((k) => delete s[k]);
+    return new THREE.MeshStandardMaterial(s);
+  };
   const M = {
     walnut: phys({ map: deskWood.map, roughnessMap: deskWood.rough, bumpMap: deskWood.bump, bumpScale: 0.8, roughness: 1, clearcoat: 0.3, clearcoatRoughness: 0.38, envMapIntensity: 1.0 }),
     shelf: phys({ map: shelfWood.map, roughnessMap: shelfWood.rough, bumpMap: shelfWood.bump, bumpScale: 1.2, roughness: 1, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 0.9 }),
@@ -567,7 +579,7 @@ export function buildWorkspace({ THREE, RoundedBoxGeometry, scene, renderer, low
     const poster = new THREE.Group(); poster.position.set(-98, 74, WALL_Z + 1.3); scene.add(poster);
     add(poster, rbox(34, 45.6, 2.2, 0.5, M.plastic, 2), 0, 0, 0);
     add(poster, new THREE.Mesh(new THREE.PlaneGeometry(31, 42), new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.6, envMapIntensity: 0.4 })), 0, 0, 1.15);
-    add(poster, new THREE.Mesh(new THREE.PlaneGeometry(31, 42), new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.05, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 1.2 })), 0, 0, 1.2);
+    add(poster, new THREE.Mesh(new THREE.PlaneGeometry(31, 42), phys({ color: 0x000000, roughness: 0.05, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 1.2 })), 0, 0, 1.2);
   }
 
   /* ================= Monitor riser ================= */
@@ -583,7 +595,7 @@ export function buildWorkspace({ THREE, RoundedBoxGeometry, scene, renderer, low
   blob(desk, 0, 0.03, -21, 104, 34, 0.55);
 
   /* ================= Monitor ================= */
-  const SCREEN_W = 72, SCREEN_H = 40.5;
+  const SCREEN_W = SCREEN_SIZE.W, SCREEN_H = SCREEN_SIZE.H;
   const MON_Z = -22;
   const SCREEN_CY = 41;
   const monitor = new THREE.Group(); monitor.position.set(0, 0, MON_Z); scene.add(monitor);
@@ -955,8 +967,9 @@ export function buildWorkspace({ THREE, RoundedBoxGeometry, scene, renderer, low
   };
   glassPane(PW - 4.2, PH - 6, 0, PH / 2 + 0.75, PD / 2 - 0.2, 0);
   glassPane(PD - 1.6, PH - 2.6, -PW / 2 + 0.2, PH / 2 + 0.6, 0, -Math.PI / 2);
-  const pcLight = new THREE.PointLight(0x4a90ff, low ? 0 : 2000, 100, 2);
-  add(pc, pcLight, -3, 26, 6);
+  const pcLight = new THREE.PointLight(0x4a90ff, 2000, 100, 2);
+  // A light still costs shader work at intensity 0, so the low tier leaves it out of the scene.
+  if (!low) add(pc, pcLight, -3, 26, 6);
   blob(scene, 76, 0.04, -14, 30, 50, 0.55);
 
   /* ================= Office chair (black leather, padded) ================= */
@@ -1033,8 +1046,7 @@ export function buildWorkspace({ THREE, RoundedBoxGeometry, scene, renderer, low
     add(fl, new THREE.Mesh(new THREE.SphereGeometry(4.6, 32, 24), phys({ color: 0xffe9cc, roughness: 0.35, emissive: 0xffa95a, emissiveIntensity: 1.05, clearcoat: 0.6 })), 0, 150, 0);
     const lampHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffa24d, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
     lampHalo.scale.set(34, 34, 1); fl.add(lampHalo); lampHalo.position.set(0, 150, 0);
-    const floorLampLight = new THREE.PointLight(0xffa860, low ? 0 : 2400, 260, 2);
-    add(fl, floorLampLight, 4, 148, 6);
+    if (!low) add(fl, new THREE.PointLight(0xffa860, 2400, 260, 2), 4, 148, 6);
     blob(room, -142, FLOOR + 0.1, -26, 34, 34, 0.45);
   }
   {
@@ -1082,7 +1094,8 @@ export function buildWorkspace({ THREE, RoundedBoxGeometry, scene, renderer, low
   const barLight = new THREE.RectAreaLight(0xffe6c8, 0, 44, 1.2);
   barLight.position.set(0, barY - 1, MON_Z + 2.2);
   barLight.lookAt(0, 0, 18);
-  scene.add(barLight);
+  // Every area light is evaluated for every lit pixel; the low tier skips this small one.
+  if (!low) scene.add(barLight);
 
   /* ================= Animated effects ================= */
   // PC RGB: blue -> green -> red -> blue, holding each colour briefly and blending by hue

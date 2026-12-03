@@ -803,7 +803,6 @@
     const aboutRest = $$('.about > .kicker, .about > p:not(.about-lead), .facts li, .resume-btns > *', story);
     const kickers = $$('.timeline-col > .kicker', story);
     const edu = $('.edu', story);
-    const badge = $('.edu-badge', story);
     const prepStory = prepare(story, $('.wrap', story), () => {
       gsap.set(sTitle, { autoAlpha: 0 });
       gsap.set(leadWords, { yPercent: 110 });
@@ -811,7 +810,6 @@
       gsap.set($$('.timeline li', story), { autoAlpha: 0, x: 50 });
       gsap.set(kickers, { autoAlpha: 0, x: -16 });
       gsap.set(edu, { autoAlpha: 0, y: 30 });
-      gsap.set(badge, { scale: 0.6, rotate: -8, autoAlpha: 0 });
     });
     reveal(story, {
       prep: prepStory,
@@ -846,7 +844,6 @@
       start: 'top 88%',
       make: () => gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
         .to(edu, { autoAlpha: 1, y: 0, duration: 0.8 }, 0)
-        .to(badge, { scale: 1, rotate: 0, autoAlpha: 1, duration: 0.8, ease: 'back.out(2)' }, 0.35)
     });
 
     /* ================= CONTACT CTA ================= */
@@ -901,6 +898,13 @@
     $$('.prep-wait').forEach((el) => el.classList.remove('prep-wait'));
     mountGhost();
   });
-  if (document.readyState === 'complete') post({ type: 'portfolio:ready' });
-  else addEventListener('load', () => post({ type: 'portfolio:ready' }), { once: true });
+  // Tell the 3D desk the page can be shown once its fonts are in (or the window has loaded),
+  // without waiting for every below-the-fold image: the desk's loader waits on this.
+  if (embedded) {
+    let sent = false;
+    const ready = () => { if (!sent) { sent = true; post({ type: 'portfolio:ready' }); } };
+    if (document.readyState === 'complete') ready();
+    else addEventListener('load', ready, { once: true });
+    Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(ready);
+  }
 })();
